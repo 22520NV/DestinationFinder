@@ -1,0 +1,35 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: destination-finder-backend
+    ports:
+      - "8000:80"
+    volumes:
+      - ./backend:/var/www/html
+      - backend-data:/var/www/html
+    networks:
+      - destination-network
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: destination-finder-frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    networks:
+      - destination-network
+    restart: unless-stopped
+
+volumes:
+  backend-data:
+    driver: local
+
+networks:
+  destination-network:
+    driver: bridge
